@@ -5,6 +5,15 @@
 
 由「数据结构题库」实战项目沉淀而来，构建模板经过 200+ 题真实题库逐行回归验证。
 
+## 效果预览
+
+手机浏览器实际使用效果（本地文件离线打开）：
+
+<p align="center">
+  <img src="docs/screenshot-home.jpg" width="270" alt="首页：总进度统计、章节卡片、错题本入口">
+  <img src="docs/screenshot-quiz.jpg" width="270" alt="答题页：填空题作答、逐题即时判分">
+</p>
+
 ## 产物网页能力
 
 - **章节练习 + 错题本**：首页章节卡片带进度条；答错自动进错题本，可集中重练
@@ -88,6 +97,9 @@ scripts/
   build_quiz_html.py          # 构建模板（CONFIG 驱动，内含完整答题页 HTML/CSS/JS）
 references/
   data-format.md              # 题库 JSON schema + 答案模块格式 + 纠错钩子用法
+docs/
+  screenshot-home.jpg         # 效果截图：首页
+  screenshot-quiz.jpg         # 效果截图：答题页
 ```
 
 ## License
