@@ -108,17 +108,25 @@ python build_quiz_html.py
 判断题答案不是 `True/False`、单选答案不在选项中，都会逐题报错并退出。
 全部通过即输出单文件 HTML。
 
-## 用作 Claude Code skill
+## 用作 AI 助手 skill（任意助手通用）
 
-本仓库同时是一份 Claude Code skill。装到用户级 skills 目录即可让 Claude
-在你说「把题库做成刷题网页」时自动走完整工作流（提取 → 核对 → 答案 → 构建 → 交付）：
+`SKILL.md` 是标准 Agent Skills 格式（Markdown + frontmatter），**不绑定特定工具**：
 
-```
-git clone https://github.com/wojiaoszp/quiz-html ~/.claude/skills/quiz-html
-```
+- **Claude Code 等支持 skills 目录的助手**——克隆到 skills 目录，之后说
+  「把题库做成刷题网页」即自动走完整工作流（整理 → 核对 → 答案 → 构建 → 交付）：
+  ```powershell
+  # Windows (PowerShell)
+  git clone https://github.com/wojiaoszp/quiz-html.git "$env:USERPROFILE\.claude\skills\quiz-html"
+  ```
+  ```bash
+  # macOS / Linux
+  git clone https://github.com/wojiaoszp/quiz-html.git ~/.claude/skills/quiz-html
+  ```
+- **其他 AI 编程助手**（Cursor / Cline / Codex CLI 等）：把 [SKILL.md](SKILL.md) 的内容
+  放进项目规则或系统提示，同样生效
+- **不用 AI**：按本 README 上方的三步流程手动执行
 
-skill 主体见 [SKILL.md](SKILL.md)，数据格式规范见
-[references/data-format.md](references/data-format.md)。
+数据格式规范见 [references/data-format.md](references/data-format.md)。
 
 ## 仓库结构
 
