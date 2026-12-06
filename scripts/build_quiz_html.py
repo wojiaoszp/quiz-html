@@ -28,6 +28,12 @@ OUT = None                         # 输出HTML文件名; None = f'{TITLE}答题
 STORAGE_KEY = None                 # localStorage键; None=按标题自动派生(多题库页同浏览器不互相覆盖)
 EXTRA_ACCEPT = {}                  # {('章', 题号): ['C']}: 除标准答案外同样判对的选项
 STEM_OVERRIDE = {}                 # {('章', 题号): '修订题干'}: 消歧义, 只动文字不改选项答案
+UI = dict(accent='#3056d3', accentbg='#eff4ff', accent2='#4c7dff',
+          bg='#f4f5f7', radius='16px')
+# UI 个性化: 默认值即推荐设计(README 截图同款)。换主题色同时改
+# accent(主色) + accentbg(主色浅底, 取 accent 的浅色版) + accent2(进度条渐变次色,
+# 一般比 accent 亮一档); 页面底色改 bg; 卡片圆角改 radius(带单位如 8px)。
+# 更深的定制直接改下方 HTML 模板的 :root 变量块(语义色 ok/bad 建议不动)。
 # ========================================================================
 
 BASE = os.path.abspath(BASE)
@@ -147,18 +153,18 @@ HTML = r'''<!DOCTYPE html>
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="theme-color" content="#f4f5f7">
+<meta name="theme-color" content="__BG__">
 <meta name="format-detection" content="telephone=no">
 <title>__TITLE__</title>
 <style>
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
 :root{
-  --bg:#f4f5f7;--card:#fff;--line:#e4e8ee;--ink:#20242c;--sub:#7a828f;
-  --accent:#3056d3;--accentbg:#eff4ff;
+  --bg:__BG__;--card:#fff;--line:#e4e8ee;--ink:#20242c;--sub:#7a828f;
+  --accent:__ACCENT__;--accentbg:__ACCENTBG__;
   --ok:#189a52;--okbg:#effdf4;--okline:#b5e3cc;
   --bad:#e5484d;--badbg:#fef1f1;--badline:#f2bfc2;
-  --radius:16px;
+  --radius:__RADIUS__;
 }
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.8 -apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;-webkit-font-smoothing:antialiased}
 button{font:inherit}
@@ -214,7 +220,7 @@ h1{font-size:25px;margin:0;letter-spacing:.5px}
 .qt span{font-size:13px;color:var(--sub)}
 .badge{font-size:12px;color:#5a6270;background:#eef1f5;border-radius:8px;padding:3px 10px;flex:none}
 .pbar{height:5px;background:#e8ebf0;border-radius:99px;overflow:hidden;margin:0 0 16px}
-.pbar i{display:block;height:100%;background:linear-gradient(90deg,var(--accent),#4c7dff);border-radius:99px;transition:width .25s}
+.pbar i{display:block;height:100%;background:linear-gradient(90deg,var(--accent),__ACCENT2__);border-radius:99px;transition:width .25s}
 .qcard{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:20px 18px 18px}
 .qhead{display:flex;gap:8px;align-items:center;margin-bottom:2px}
 .qno{color:var(--sub);font-size:13.5px}
@@ -968,6 +974,11 @@ show('home');
      .replace('__DB__', DB_NAME) \
      .replace('__APP__', STORAGE_KEY) \
      .replace('__BACKUP__', BACKUP_NAME) \
+     .replace('__BG__', UI['bg']) \
+     .replace('__ACCENT__', UI['accent']) \
+     .replace('__ACCENTBG__', UI['accentbg']) \
+     .replace('__ACCENT2__', UI['accent2']) \
+     .replace('__RADIUS__', UI['radius']) \
      .replace('__DATA__', data_json)
 
 out = os.path.join(BASE, OUT)
