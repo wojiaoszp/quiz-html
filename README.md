@@ -1,0 +1,95 @@
+# quiz-html — 题库 → 单文件 HTML 刷题网页
+
+把一份题库（学习通导出的 docx / Word 试卷 / Excel / 截图）变成**一个单文件 HTML 答题页**：
+题目、答案、解析、判分逻辑全部内嵌，零依赖、无服务器，拷到手机（微信发送即可）双击离线刷题。
+
+由「数据结构题库」实战项目沉淀而来，构建模板经过 200+ 题真实题库逐行回归验证。
+
+## 产物网页能力
+
+- **章节练习 + 错题本**：首页章节卡片带进度条；答错自动进错题本，可集中重练
+- **三种题型**：单选、判断、填空（多空），逐题即时判分
+- **填空归一化判分**：忽略大小写 / 空格 / 上下标（⁰¹²ᵢ）/ 全半角符号 / 量词后缀，
+  每空可配置多个可接受写法
+- **答题记录持久化**：localStorage 为主 + IndexedDB 镜像备份
+  （手机浏览器清掉存储后启动自动恢复）+ 一键导出 / 导入 JSON 备份换机
+- **响应式**：桌面 / 手机双布局可切换；针对「手机浏览器打开本地文件给宽视口」
+  的常见 bug 有自动 zoom 纠偏
+- **键盘操作**：`1-4` / `A-D` 选选项，`Enter` 下一题 / 提交
+- 答对时解析折叠、答错时展开——刷题节奏不被打断
+
+## 工作流
+
+```
+题库来源 → extract_docx.py 提取 → parsed.json
+                                  ↓
+                    手工/模型编写 answers_part*.py（答案+解析）
+                                  ↓
+              build_quiz_html.py 合并 + 硬校验 → 单文件答题.html
+```
+
+### 1. 提取（学习通 docx）
+
+```powershell
+python scripts/extract_docx.py 数据结构学习通题库.docx .
+```
+
+产出 `parsed.json`（结构化题库）+ `questions_flat.txt`（人类可读核对版）。
+零第三方依赖。其他来源（Word 试卷 / Excel / 截图）参照
+[references/data-format.md](references/data-format.md) 手工整理成同格式即可。
+
+### 2. 编写答案
+
+按章节分批写 `answers_part1.py`、`answers_part2.py`…（单文件全量写容易超长，分批好维护）：
+
+```python
+ANS = {
+'第一章': {
+  1:  ('B', '数据项是数据不可分割的最小单位；数据元素由若干数据项组成，故 A 错。'),  # 单选
+  10: ([['树形结构', '树形']], '四类逻辑结构：集合、线性、树形、图状/网状。'),        # 填空(可接受写法列表)
+  17: ([['n'], ['0']], '表头插入全部后移；表尾插入无需移动。'),                       # 多空
+  19: (False, '算法必须有穷；程序可以不终止。'),                                     # 判断
+},
+}
+```
+
+### 3. 构建校验
+
+复制 `scripts/build_quiz_html.py` 到项目目录，改顶部 `CONFIG`（标题 / 题库文件 /
+答案模块 / 章节顺序），然后：
+
+```powershell
+python build_quiz_html.py
+```
+
+构建带**硬校验，宁可失败不出残缺网页**：缺答案、填空空数与答案组数不符、
+判断题答案不是 `True/False`、单选答案不在选项中，都会逐题报错并退出。
+全部通过即输出单文件 HTML。
+
+## 用作 Claude Code skill
+
+本仓库同时是一份 Claude Code skill。装到用户级 skills 目录即可让 Claude
+在你说「把题库做成刷题网页」时自动走完整工作流（提取 → 核对 → 答案 → 构建 → 交付）：
+
+```
+git clone https://github.com/wojiaoszp/quiz-html ~/.claude/skills/quiz-html
+```
+
+skill 主体见 [SKILL.md](SKILL.md)，数据格式规范见
+[references/data-format.md](references/data-format.md)。
+
+## 仓库结构
+
+```
+SKILL.md                      # skill 主体：六阶段工作流 + 经验坑清单
+README.md                     # 本文件
+scripts/
+  extract_docx.py             # 学习通 docx → parsed.json + questions_flat.txt
+  build_quiz_html.py          # 构建模板（CONFIG 驱动，内含完整答题页 HTML/CSS/JS）
+references/
+  data-format.md              # 题库 JSON schema + 答案模块格式 + 纠错钩子用法
+```
+
+## License
+
+MIT
