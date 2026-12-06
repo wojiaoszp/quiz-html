@@ -5,6 +5,8 @@
     python extract_docx.py <题库.docx> [输出目录]
 
 适用对象: 正文中为 "章节名 + JSON 题目数组" 文本的学习通导出 docx。
+可选加速器: 其他来源的题库(Word 试卷/Excel/纯文本/截图)不必经过本脚本,
+按 references/data-format.md 整理成同样的 parsed.json 即可。
 零第三方依赖 (zipfile + re 直接解析 OOXML)。
 
 产出:

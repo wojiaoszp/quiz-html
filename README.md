@@ -1,7 +1,11 @@
 # quiz-html — 题库 → 单文件 HTML 刷题网页
 
-把一份题库（学习通导出的 docx / Word 试卷 / Excel / 截图）变成**一个单文件 HTML 答题页**：
-题目、答案、解析、判分逻辑全部内嵌，零依赖、无服务器，拷到手机（微信发送即可）双击离线刷题。
+把**任意来源**的题库（学习通导出 / Word 试卷 / Excel / PDF / 纯文本 / 截图，甚至直接把题目贴给 AI）
+变成**一个单文件 HTML 答题页**：题目、答案、解析、判分逻辑全部内嵌，零依赖、无服务器，
+拷到手机（微信发送即可）双击离线刷题。
+
+工具链**来源无关**：只要题目能整理成「章节 → 题目数组」的中间 JSON，就能构建答题页——
+学习通 docx 有现成脚本自动提取，其他来源手工或让 AI 整理即可。
 
 由「数据结构题库」实战项目沉淀而来，构建模板经过 200+ 题真实题库逐行回归验证。
 
@@ -37,15 +41,28 @@
               build_quiz_html.py 合并 + 硬校验 → 单文件答题.html
 ```
 
-### 1. 提取（学习通 docx）
+### 1. 整理题库 → 统一中间格式
 
-```powershell
-python scripts/extract_docx.py 数据结构学习通题库.docx .
-```
+唯一要求：把题目整理成 `parsed.json`（schema 见
+[references/data-format.md](references/data-format.md)）——「章节 → 题目数组」的 JSON：
 
-产出 `parsed.json`（结构化题库）+ `questions_flat.txt`（人类可读核对版）。
-零第三方依赖。其他来源（Word 试卷 / Excel / 截图）参照
-[references/data-format.md](references/data-format.md) 手工整理成同格式即可。
+- **学习通导出的 docx**：正文本身就是结构化 JSON，一条命令自动提取，零依赖：
+  ```powershell
+  python scripts/extract_docx.py 数据结构学习通题库.docx .
+  ```
+  额外产出 `questions_flat.txt`（人类可读核对版）
+- **Word 试卷 / Excel / PDF / 纯文本 / 截图 / 口述**：手工或让 AI 按同样的 schema
+  整理成 `parsed.json` 即可，单选题长这样：
+  ```json
+  {"第一章": [{
+    "qid": "ch1-q1", "number": 1, "type": "单选题",
+    "stem": "栈的操作原则是（　）。",
+    "options": [
+      {"letter": "A", "text": "先进先出"},
+      {"letter": "B", "text": "后进先出"}
+    ]
+  }]}
+  ```
 
 ### 2. 编写答案
 
@@ -93,7 +110,7 @@ skill 主体见 [SKILL.md](SKILL.md)，数据格式规范见
 SKILL.md                      # skill 主体：六阶段工作流 + 经验坑清单
 README.md                     # 本文件
 scripts/
-  extract_docx.py             # 学习通 docx → parsed.json + questions_flat.txt
+  extract_docx.py             # 学习通 docx 自动提取(可选加速器; 其他来源不经过它)
   build_quiz_html.py          # 构建模板（CONFIG 驱动，内含完整答题页 HTML/CSS/JS）
 references/
   data-format.md              # 题库 JSON schema + 答案模块格式 + 纠错钩子用法
